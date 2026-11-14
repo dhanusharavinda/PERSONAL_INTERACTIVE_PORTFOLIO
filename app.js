@@ -1,8 +1,11 @@
 import { chapters } from './story.js';
 import { createStage, campusStart, googlePhotoBeat } from './scene.js';
+import { createButterflies } from './butterflies.js';
 
-const canvas = document.querySelector('.stage canvas');
+const canvas = document.querySelector('.stage-canvas');
 const stageView = document.querySelector('.stage-view');
+const butterflies = createButterflies(stageView.querySelector('.butterfly-field'));
+const flutterButton = document.querySelector('#flutter-butterflies');
 const googlePhoto = stageView.querySelector('.google-photo-cut');
 const googlePhotoImage = googlePhoto.querySelector('img');
 const hobbyTransition = stageView.querySelector('.hobby-transition');
@@ -335,11 +338,28 @@ function attachAction(button, panel, chapter) {
   });
 }
 
-canvas.addEventListener('click', (event) => {
-  const monitor = stage?.pickMonitor?.(event.clientX, event.clientY);
-  if (monitor === 'portfolio') detailedPortfolio.click();
-  else if (monitor) inspectMonitor?.(monitor);
-  else if (focus && focus !== 'depart' && focus !== 'handoff') resetHandlers.get(chapters[current]?.id)?.();
+stageView.addEventListener('click', (event) => {
+  if (event.target === flutterButton) {
+    butterflies?.scatter();
+    return;
+  }
+  if (event.target === canvas) {
+    const monitor = stage?.pickMonitor?.(event.clientX, event.clientY);
+    if (monitor === 'portfolio') {
+      detailedPortfolio.click();
+      return;
+    }
+    if (monitor) {
+      inspectMonitor?.(monitor);
+      return;
+    }
+    if (focus && focus !== 'depart' && focus !== 'handoff') {
+      resetHandlers.get(chapters[current]?.id)?.();
+      return;
+    }
+  }
+  const rect = stageView.getBoundingClientRect();
+  butterflies?.scatter(event.clientX - rect.left, event.clientY - rect.top);
 });
 
 canvas.addEventListener('pointermove', (event) => {
@@ -347,6 +367,13 @@ canvas.addEventListener('pointermove', (event) => {
   const zoomed = focus && focus !== 'depart' && focus !== 'handoff';
   canvas.style.cursor = monitor === 'portfolio' ? 'pointer' : monitor && monitor !== focus ? 'zoom-in' : zoomed ? 'zoom-out' : '';
 });
+
+stageView.addEventListener('pointermove', (event) => {
+  if (!butterflies || event.pointerType === 'touch') return;
+  const rect = stageView.getBoundingClientRect();
+  butterflies.point(event.clientX - rect.left, event.clientY - rect.top);
+}, { passive: true });
+stageView.addEventListener('pointerleave', () => butterflies?.point());
 
 function returnToWideView() {
   const chapter = chapters[current];
@@ -668,6 +695,10 @@ function updateFrame() {
     if (option.textContent !== label) option.textContent = label;
   }
   stageView.dataset.shot = flight ? 'flight' : '';
+  const backdropVisible = stageVisible && !document.hidden && stageBounds.bottom > header.offsetHeight &&
+    stageBounds.top < innerHeight && !flight && !chapter.stagePhoto && Number(googlePhoto.style.opacity) < 1;
+  butterflies?.update(stageBounds.width, stageBounds.height, backdropVisible, motion.matches);
+  flutterButton.hidden = !butterflies || !backdropVisible;
   if (motion.matches || graphicsFailed || chapter.stagePhoto) {
     showPoster(chapter);
     stage?.setActive?.(false);

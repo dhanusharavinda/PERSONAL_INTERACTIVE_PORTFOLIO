@@ -217,7 +217,7 @@ function monitor(parent, x, y, z, kind, width = 1.58, angle = 0, focusedKind) {
   return group;
 }
 
-function floorSet(parent, p, { left = false, sideWall = true, boards = true } = {}) {
+function floorSet(parent, p, { left = false, sideWall = true, boards = true, openTop = false } = {}) {
   const base = box(parent, p.trim, [7.5, 0.36, 4.86], [0, -0.21, 0]);
   box(parent, p.floor, [7.45, 0.07, 4.81], [0, -0.025, 0]);
   if (boards) {
@@ -243,10 +243,12 @@ function floorSet(parent, p, { left = false, sideWall = true, boards = true } = 
     if (!extensions) {
       extensions = new THREE.Group();
       box(extensions, p.floor, [18, 0.07, 17], [0, -0.026, 5.9]);
-      box(extensions, p.wall, [18, 14, 0.13], [0, 6.99, -2.417]);
+      const wallHeight = openTop ? 3.68 : 14;
+      const wallCenter = wallHeight / 2 - .01;
+      box(extensions, p.wall, [18, wallHeight, 0.13], [0, wallCenter, -2.417]);
       for (const side of [-1, 1]) {
         const color = sideWall && side === (left ? -1 : 1) ? p.side : p.wall;
-        box(extensions, color, [0.13, 14, 15], [side * 3.755, 6.99, 5.04]);
+        box(extensions, color, [0.13, wallHeight, 15], [side * 3.755, wallCenter, 5.04]);
       }
       if (boards) {
         for (let i = 0; i < 18; i++) {
@@ -968,7 +970,7 @@ function morningSky(ctx, w, h) {
 }
 
 function deskBookend(scene, morning) {
-  floorSet(scene, morning ? palettes.now : palettes.opening, { left: true });
+  floorSet(scene, morning ? palettes.now : palettes.opening, { left: true, openTop: !morning });
   for (let i = 0; i < 10; i++) {
     const slat = morning ? (i % 3 === 0 ? '#956846' : '#9f7756') : (i % 3 === 0 ? '#795341' : '#886249');
     box(scene, slat, [0.072, 3.40, 0.064], [-3.32 + i * 0.18, 1.72, -2.30]);
@@ -2025,7 +2027,7 @@ function setCorners(halfWidth, halfDepth, wallHeight) {
 const hobbyCorners = setCorners(3.81, 1.39, 2.65);
 const deskInterior = { target: [0.25, 1.72, -1.25], size: [5.65, 2.65], angle: [.12, .18] };
 const interiorViews = {
-  opening: deskInterior,
+  opening: { ...deskInterior, target: [0.25, 2.18, -1.25] },
   dublin: { target: [0.05, 1.7, -1.22], size: [5.6, 2.65], angle: [.12, .17] },
   serving: { target: [-.43, 1.42, .13], size: [6.35, 2.65], angle: [.06, .12] },
   room: { target: [0.08, 1.96, -1.25], size: [6.15, 2.65], angle: [-.045, .065] },

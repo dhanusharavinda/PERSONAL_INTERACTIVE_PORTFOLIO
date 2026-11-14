@@ -43,20 +43,15 @@ figure, p, dl, dd { margin: 0; }
 .stage-control-track button { pointer-events: auto; }
 .stage-track { position: sticky; z-index: 0; top: var(--header); height: calc(100svh - var(--header)); margin-bottom: calc(var(--header) - 100svh); }
 .stage, .stage-view { width: 100%; height: 100%; position: relative; }
-.stage-view { isolation: isolate; overflow: hidden; background: #393050; transition: background .72s ease; }
-.stage-view[data-scene="dublin"] { background: #2c4969; }
-.stage-view[data-scene="serving"] { background: #543536; }
-.stage-view[data-scene="room"] { background: #2c1647; }
-.stage-view[data-scene="events"] { background: #563742; }
-.stage-view[data-scene="google"] { background: #173f44; }
-.stage-view[data-scene="planet"] { background: #213d65; }
-.stage-view[data-scene="tailorly"] { background: #28464b; }
-.stage-view[data-scene="hobbies"] { background: #382a54; }
-.stage-view[data-scene="now"] { background: #46445f; }
-.stage-poster, .stage canvas, .scene-curtain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-view { isolation: isolate; overflow: hidden; background: linear-gradient(154deg, #2c2442 8%, #1c203a 56%, #1a2a40); touch-action: pan-y pinch-zoom; }
+.stage-poster, .stage-canvas, .butterfly-field, .scene-curtain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.butterfly-field { pointer-events: none; }
 .stage-poster { object-fit: contain; }
-.stage canvas { opacity: 0; touch-action: pan-y; }
-.stage canvas.is-ready { opacity: 1; }
+.stage-canvas { opacity: 0; }
+.stage-canvas.is-ready { opacity: 1; }
+#flutter-butterflies { position: absolute; top: 12px; left: var(--gutter); min-height: 44px; padding: 6px 10px; border: 1px solid #696283; background: #171a2d; color: #ded9f5; font-size: .82rem; }
+#flutter-butterflies:hover { border-color: #a69ed4; color: #fff7ee; }
+.stage-view:not([data-scene="opening"]) #flutter-butterflies:not(:focus-visible) { clip-path: inset(50%); width: 1px; min-height: 1px; padding: 0; overflow: hidden; }
 .google-photo-cut { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 72% 50%, #3d2d27, #17131b 72%); opacity: 0; visibility: hidden; }
 .google-photo-cut[data-active] { visibility: visible; }
 .google-photo-cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 78% center; }

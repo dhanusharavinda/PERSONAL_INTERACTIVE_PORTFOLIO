@@ -4,6 +4,8 @@
 
 Open `index.html` in a browser to preview the portfolio. Keep the files and folders together. The preview runs locally without Blender, a server, or an API key.
 
+The butterfly wing geometry is adapted from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension). See the [MIT license](media/ASCII-Animals-MIT.txt).
+
 ## Update the last chapter
 
 Open `now.js` in a text editor. Change the title, place, copy, or project links and save. Reload the preview and select **Projects** to see the changes. Add a new paragraph in the copy with `\n`.
