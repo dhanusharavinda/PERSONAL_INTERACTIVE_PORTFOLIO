@@ -2406,7 +2406,9 @@ export function createStage(canvas) {
     const elapsed = Math.min(Math.max(timestamp - lastCameraTime, 1), 80);
     lastCameraTime = timestamp;
     const lockFraming = screenMatch === 1 && focus !== 'handoff' || compactStage.matches && boltMatch === 1 && !focus;
-    if (sceneChanged || displayedShot !== shot || lockFraming) {
+    const shotChanged = sceneChanged || displayedShot !== shot;
+    if (shotChanged) renderer.setClearColor(0x78a8cb, id === 'dublin' && shot === 0 ? 1 : 0);
+    if (shotChanged || lockFraming) {
       displayedId = id;
       displayedShot = shot;
       position.copy(wantedPosition);

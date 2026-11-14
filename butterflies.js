@@ -1,7 +1,6 @@
 // Butterfly wing geometry adapted from ASCII Animals by Pawan-webdeveloper (MIT).
 // See media/ASCII-Animals-MIT.txt.
 const TAU = Math.PI * 2;
-const wingWidths = [.23, .35, .49, .63, .77, .9, 1];
 const colors = [
   ['#597fbd', '#a6c7ff', '#e3ecff'],
   ['#7b68a8', '#c7a9f0', '#eae0ff'],
@@ -13,41 +12,42 @@ const spriteHeight = 18 * cell;
 
 function spriteAtlas() {
   const atlas = document.createElement('canvas');
-  atlas.width = spriteWidth * wingWidths.length;
+  atlas.width = spriteWidth * 2;
   atlas.height = spriteHeight * colors.length;
   const ctx = atlas.getContext('2d');
   ctx.font = '600 8px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  colors.forEach((palette, color) => wingWidths.forEach((fold, frame) => {
-    const cx = (frame + .5) * spriteWidth;
+  colors.forEach((palette, color) => {
     const cy = (color + .5) * spriteHeight + cell;
     for (let y = -9; y <= 6; y++) {
       for (let x = -9; x <= 9; x++) {
         const side = Math.abs(x);
         const forward = -y;
-        const wing = (side - .6) / fold;
+        const wing = side - .6;
         const top = ((forward - .8 - .42 * wing) / 3.7) ** 2 + ((wing - 4.4) / 4.7) ** 2;
         const bottom = ((forward + 3.1 + .15 * wing) / 3.1) ** 2 + ((wing - 3.3) / 3.7) ** 2;
         const contour = Math.min(top, bottom);
         const seed = (side * 13 + (y + 9) * 7) % 11;
-        let glyph, shade;
+        let glyph, shade, part = 0;
         if (side === 0 && y >= -5 && y <= 5) {
           glyph = y === -5 ? 'o' : '|';
           shade = 2;
+          part = 1;
         } else if (forward > 5.8 && Math.abs(side - (.45 + (forward - 5.8) * .5)) < .55) {
           glyph = forward === 9 ? 'o' : '.';
           shade = 2;
+          part = 1;
         } else if (side && contour < 1) {
           shade = contour > .72 ? (seed < 2 ? 2 : 0) : 1;
           glyph = contour > .72 ? (seed < 2 ? '*' : side > 5 ? ':' : '.') : '+=xo#'[seed % 5];
         }
         if (!glyph) continue;
         ctx.fillStyle = palette[shade];
-        ctx.fillText(glyph, cx + x * cell, cy + y * cell);
+        ctx.fillText(glyph, (part + .5) * spriteWidth + x * cell, cy + y * cell);
       }
     }
-  }));
+  });
   return atlas;
 }
 
@@ -57,66 +57,75 @@ const formation = [
   [.16, .35, .58, 0], [.70, .36, .66, 2],
 ];
 
+function starTile() {
+  const tile = document.createElement('canvas');
+  tile.width = 341;
+  tile.height = 330;
+  const ctx = tile.getContext('2d');
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#9ba5cf4a';
+  for (let col = 0; col < 11; col++) {
+    for (let row = 0; row < 11; row++) {
+      const seed = (col * 61 + row * 71 + col * row * 31) % 27;
+      if (seed < 12) ctx.fillText(seed < 3 ? '+' : '.', 14 + col * 31 + (seed % 5) * 2, 13 + row * 30);
+    }
+  }
+  return tile.toDataURL();
+}
+
 export function createButterflies(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const atlas = spriteAtlas();
-  const texture = document.createElement('canvas');
-  const textureContext = texture.getContext('2d');
+  canvas.style.backgroundImage = 'url(' + starTile() + ')';
   const flock = formation.map(([x, y, scale, color], i) => ({
     x, y, scale, color, phase: i * 2.17, burstX: 0, burstY: 0, vx: 0, vy: 0, lit: false,
-    drawX: 0, drawY: 0,
+    hoverX: 0, hoverY: 0, drawX: 0, drawY: 0,
   }));
   let width = 0, height = 0, active = false, reduced = false, frame = 0, last = 0, time = 0;
   let pointer = null;
   let ripple = null;
 
-  function paintTexture(density) {
-    texture.width = canvas.width;
-    texture.height = canvas.height;
-    textureContext.setTransform(density, 0, 0, density, 0, 0);
-    textureContext.font = '10px monospace';
-    textureContext.textAlign = 'center';
-    textureContext.textBaseline = 'middle';
-    textureContext.fillStyle = '#9ba5cf4a';
-    for (let x = 14, col = 0; x < width; x += 31, col++) {
-      for (let y = 13, row = 0; y < height; y += 30, row++) {
-        const seed = (col * 61 + row * 71 + col * row * 31) % 27;
-        if (seed < 12) textureContext.fillText(seed < 3 ? '+' : '.', x + (seed % 5) * 2, y);
-      }
-    }
-  }
-
-  function draw() {
+  function draw(dt = 0) {
     ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(texture, 0, 0, width, height);
     const compact = width < 760 || height < 265;
     const count = compact ? 5 : flock.length;
+    const ease = 1 - Math.exp(-dt / .19);
     for (let i = 0; i < count; i++) {
       const bug = flock[i];
       const driftX = (compact ? 11 : 37) * Math.sin(time * .32 + bug.phase);
       const driftY = (compact ? 7 : 22) * Math.sin(time * .48 + bug.phase + 1);
-      const baseX = bug.x * width + driftX;
-      const baseY = (compact && i < 3 ? .11 + (bug.y - .1) * .6 : bug.y) * height + driftY;
+      const baseX = bug.x * width + driftX + bug.burstX;
+      const baseY = (compact && i < 3 ? .11 + (bug.y - .1) * .6 : bug.y) * height + driftY + bug.burstY;
       let awayX = 0, awayY = 0;
       if (pointer && !reduced) {
         const dx = baseX - pointer.x;
         const dy = baseY - pointer.y;
-        const distance = Math.max(Math.hypot(dx, dy), 1);
-        const pressure = Math.max(0, 1 - distance / 115) ** 2 * 28 / distance;
+        const distance = Math.hypot(dx, dy);
+        const near = Math.max(0, 1 - distance / 108);
+        const pressure = near * near * (3 - 2 * near) * 20 / Math.max(distance, 9);
         awayX = dx * pressure;
         awayY = dy * pressure;
       }
-      bug.drawX = baseX + bug.burstX + awayX;
-      bug.drawY = baseY + bug.burstY + awayY;
-      const wingFrame = reduced ? 6 : Math.round(Math.sqrt(.5 + .5 * Math.cos(time * 8.2 + bug.phase)) * 6);
+      bug.hoverX += (awayX - bug.hoverX) * ease;
+      bug.hoverY += (awayY - bug.hoverY) * ease;
+      bug.drawX = baseX + bug.hoverX;
+      bug.drawY = baseY + bug.hoverY;
+      const fold = reduced ? 1 : .79 + .21 * Math.cos(time * 6.2 + bug.phase);
       const scale = bug.scale * (compact ? .66 : Math.min(1.2, 1 + width / 7000));
+      const bodyWidth = spriteWidth * scale;
+      const wingWidth = bodyWidth * fold;
+      const sizeY = spriteHeight * scale;
       ctx.save();
       ctx.translate(bug.drawX, bug.drawY);
       ctx.rotate(.12 + .34 * Math.sin(bug.phase + time * .38) + bug.vx * .0016);
       ctx.globalAlpha = bug.lit ? 1 : compact ? .92 : .64 + bug.scale * .26;
-      ctx.drawImage(atlas, wingFrame * spriteWidth, bug.color * spriteHeight, spriteWidth, spriteHeight,
-        -spriteWidth * scale * .5, -spriteHeight * scale * .5, spriteWidth * scale, spriteHeight * scale);
+      ctx.drawImage(atlas, 0, bug.color * spriteHeight, spriteWidth, spriteHeight,
+        -wingWidth * .5, -sizeY * .5, wingWidth, sizeY);
+      ctx.drawImage(atlas, spriteWidth, bug.color * spriteHeight, spriteWidth, spriteHeight,
+        -bodyWidth * .5, -sizeY * .5, bodyWidth, sizeY);
       ctx.restore();
     }
     if (ripple) {
@@ -138,7 +147,6 @@ export function createButterflies(canvas) {
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (now - last < 31) return;
     const dt = last ? Math.min((now - last) / 1000, .05) : 0;
     last = now;
     time += dt;
@@ -150,7 +158,7 @@ export function createButterflies(canvas) {
       bug.burstY += bug.vy * dt;
     }
     if (ripple && time - ripple.start > .86) ripple = null;
-    draw();
+    draw(dt);
   }
 
   return {
@@ -165,13 +173,13 @@ export function createButterflies(canvas) {
         canvas.width = Math.max(1, Math.round(width * density));
         canvas.height = Math.max(1, Math.round(height * density));
         ctx.setTransform(density, 0, 0, density, 0, 0);
-        paintTexture(density);
       }
       const changed = active !== visible || reduced !== reduceMotion;
       if (reduced !== reduceMotion) {
         ripple = null;
         for (const bug of flock) {
           bug.vx = bug.vy = bug.burstX = bug.burstY = 0;
+          bug.hoverX = bug.hoverY = 0;
           bug.lit = false;
         }
       }
@@ -181,6 +189,10 @@ export function createButterflies(canvas) {
         cancelAnimationFrame(frame);
         frame = 0;
         last = 0;
+      }
+      if (!active && changed) {
+        pointer = null;
+        ctx.clearRect(0, 0, width, height);
       }
       if (active && (resized || changed)) draw();
       if (active && !reduced && !frame) frame = requestAnimationFrame(tick);

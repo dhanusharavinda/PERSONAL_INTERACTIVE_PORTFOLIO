@@ -68,12 +68,9 @@ export const chapters = [
     title: 'I joined Planet',
     place: 'AI Engineer, Galway',
     copy: 'When I joined Planet as an AI engineer, I shared what it took to get there with the people who’d been following my work on LinkedIn.',
-    photo: 'media/planet-full.webp',
-    photoAlt: 'Dhanush standing in front of the Planet logo',
-    photoCaption: 'At Planet in Galway.',
-    photos: [
-      { src: 'media/planet-post.webp', alt: 'My Planet announcement on LinkedIn, with 826 likes and 55,271 impressions', caption: 'My Planet announcement on LinkedIn' },
-    ],
+    photo: 'media/planet-post.webp',
+    photoAlt: 'My Planet announcement on LinkedIn, with 826 likes and 55,271 impressions',
+    photoCaption: 'My Planet announcement on LinkedIn',
     stats: [
       { value: '826', label: 'Likes on the post' },
       { value: '55,271', label: 'Post impressions' },

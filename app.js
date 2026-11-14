@@ -4,7 +4,8 @@ import { createButterflies } from './butterflies.js';
 
 const canvas = document.querySelector('.stage-canvas');
 const stageView = document.querySelector('.stage-view');
-const butterflies = createButterflies(stageView.querySelector('.butterfly-field'));
+const butterflyField = stageView.querySelector('.butterfly-field');
+const butterflies = createButterflies(butterflyField);
 const flutterButton = document.querySelector('#flutter-butterflies');
 const googlePhoto = stageView.querySelector('.google-photo-cut');
 const googlePhotoImage = googlePhoto.querySelector('img');
@@ -698,6 +699,7 @@ function updateFrame() {
   const backdropVisible = stageVisible && !document.hidden && stageBounds.bottom > header.offsetHeight &&
     stageBounds.top < innerHeight && !flight && !chapter.stagePhoto && Number(googlePhoto.style.opacity) < 1;
   butterflies?.update(stageBounds.width, stageBounds.height, backdropVisible, motion.matches);
+  butterflyField.hidden = !butterflies || !backdropVisible;
   flutterButton.hidden = !butterflies || !backdropVisible;
   if (motion.matches || graphicsFailed || chapter.stagePhoto) {
     showPoster(chapter);
