@@ -146,36 +146,32 @@ function display(kind) {
     } else if (kind === 'planet') {
       label(ctx, 'AI Engineer', 34, 115, 50, '#f0f3ff', 720);
       label(ctx, 'Planet', 36, 174, 38, '#adcaf8');
-    } else if (kind === 'business-intelligence') {
-      label(ctx, 'AI business intelligence', 30, 72, 32, '#f4edf5', 700);
-      label(ctx, 'How has retention changed?', 31, 110, 21, '#c4bada');
-      ctx.fillStyle = '#211d2f';
-      ctx.fillRect(30, 128, w - 60, 126);
-      ctx.strokeStyle = '#49405e';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.moveTo(53, 147 + i * 28);
-        ctx.lineTo(460, 147 + i * 28);
-        ctx.stroke();
-      }
-      const readings = [220, 213, 218, 201, 204, 187, 188, 168, 171, 157, 153];
-      const glow = ctx.createLinearGradient(0, 150, 0, 233);
-      glow.addColorStop(0, '#9adcbb65');
-      glow.addColorStop(1, '#9adcbb00');
+    } else if (kind === 'detailed-portfolio') {
+      const panel = ctx.createLinearGradient(0, 31, w, h);
+      panel.addColorStop(0, '#172b3b');
+      panel.addColorStop(1, '#212332');
+      ctx.fillStyle = panel;
+      ctx.fillRect(0, 31, w, h - 31);
+
+      ctx.textAlign = 'center';
+      label(ctx, 'Detailed', w / 2, 89, 51, '#f9eddc', 740);
+      label(ctx, 'portfolio', w / 2, 138, 54, '#f9eddc', 740);
+      ctx.fillStyle = '#ffd39c';
       ctx.beginPath();
-      readings.forEach((value, index) => ctx.lineTo(53 + index * 40.7, value));
-      ctx.lineTo(460, 234);
-      ctx.lineTo(53, 234);
-      ctx.closePath();
-      ctx.fillStyle = glow;
+      ctx.roundRect(120, 156, 272, 56, 8);
       ctx.fill();
+      label(ctx, 'Open portfolio', w / 2 - 16, 194, 28, '#262031', 760);
+      ctx.strokeStyle = '#262031';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      readings.forEach((value, index) => ctx.lineTo(53 + index * 40.7, value));
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#a5dfbb';
+      ctx.moveTo(351, 190);
+      ctx.lineTo(367, 174);
+      ctx.moveTo(356, 174);
+      ctx.lineTo(367, 174);
+      ctx.lineTo(367, 185);
       ctx.stroke();
-      label(ctx, 'Example data', 369, 246, 13, '#c4bada');
     } else {
       const title = kind === 'stage' ? 'Project demo' : kind === 'workflow-run' ? 'AI application builder' : 'Agent workflow';
       label(ctx, title, 30, 84, 30, '#ece8f4');
@@ -996,7 +992,7 @@ function deskBookend(scene, morning) {
   grain.rotation.x = -Math.PI / 2;
   box(workspace, '#a67453', [4.51, 0.021, 0.011], [0, 1.197, 0.673]);
 
-  const screen = monitor(workspace, 0.05, 2.04, -0.27, morning ? 'business-intelligence' : 'first', 1.90);
+  const screen = monitor(workspace, 0.05, 2.04, -0.27, morning ? 'detailed-portfolio' : 'first', 1.90);
   keyboard(workspace, 0.05, 1.24, 0.28);
   lamp(workspace, -1.83, 1.22, -0.18, !morning);
   for (let i = 0; i < 3; i++) {
@@ -2452,11 +2448,16 @@ export function createStage(canvas) {
       if (active && !frame) frame = requestAnimationFrame(draw);
     },
     pickMonitor(clientX, clientY) {
-      if (disposed || displayedId !== 'room' || !last.monitors) return null;
+      const picksPortfolio = displayedId === 'now' && last?.screen;
+      const picksRoom = displayedId === 'room' && last?.monitors;
+      if (disposed || (!picksPortfolio && !picksRoom)) return null;
       const bounds = canvas.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return null;
       pointer.set(((clientX - bounds.left) / bounds.width) * 2 - 1, -((clientY - bounds.top) / bounds.height) * 2 + 1);
+      if (Math.abs(pointer.x) > 1 || Math.abs(pointer.y) > 1) return null;
       raycaster.setFromCamera(pointer, camera);
+      if (picksPortfolio) return raycaster.intersectObject(last.screen, false).length ? 'portfolio' : null;
+
       const screens = last.monitors.map(({ userData }) => userData.focusedScreen?.visible ? userData.focusedScreen : userData.screen);
       const hit = raycaster.intersectObjects(screens, false)[0];
       return hit ? ['left', 'center', 'right'][screens.indexOf(hit.object)] : null;

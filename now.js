@@ -9,10 +9,5 @@ globalThis.portfolioNow = {
       description: 'Job search automation for the community that helped me find my role.',
       url: 'https://tailorlyai.pro/',
     },
-    {
-      title: 'AI business intelligence',
-      description: 'Query SaaS metrics in plain language through a governed data layer.',
-      url: 'https://github.com/dhanusharavinda/AI-Powered-Business-Intelligence-Platform',
-    },
   ],
 };

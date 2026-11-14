@@ -20,6 +20,7 @@ const content = document.querySelector('#story-chapters');
 const controls = document.querySelector('.stage-controls');
 const instruction = document.querySelector('#stage-instruction');
 const resetView = document.querySelector('#reset-view');
+const detailedPortfolio = document.querySelector('#detailed-portfolio');
 const viewer = document.querySelector('#photo-viewer');
 const viewerImage = viewer.querySelector('img');
 const viewerCaption = viewer.querySelector('figcaption');
@@ -336,14 +337,15 @@ function attachAction(button, panel, chapter) {
 
 canvas.addEventListener('click', (event) => {
   const monitor = stage?.pickMonitor?.(event.clientX, event.clientY);
-  if (monitor) inspectMonitor?.(monitor);
+  if (monitor === 'portfolio') detailedPortfolio.click();
+  else if (monitor) inspectMonitor?.(monitor);
   else if (focus && focus !== 'depart' && focus !== 'handoff') resetHandlers.get(chapters[current]?.id)?.();
 });
 
 canvas.addEventListener('pointermove', (event) => {
   const monitor = stage?.pickMonitor?.(event.clientX, event.clientY);
   const zoomed = focus && focus !== 'depart' && focus !== 'handoff';
-  canvas.style.cursor = monitor && monitor !== focus ? 'zoom-in' : zoomed ? 'zoom-out' : '';
+  canvas.style.cursor = monitor === 'portfolio' ? 'pointer' : monitor && monitor !== focus ? 'zoom-in' : zoomed ? 'zoom-out' : '';
 });
 
 function returnToWideView() {
@@ -386,6 +388,12 @@ for (const [index, chapter] of chapters.entries()) {
 
   const actions = element('div', 'chapter-actions');
   const panel = element('div', 'interaction');
+  if (chapter.id === 'now') {
+    const finalPortfolio = detailedPortfolio.cloneNode(true);
+    finalPortfolio.id = 'final-portfolio';
+    finalPortfolio.className = 'button';
+    actions.append(finalPortfolio);
+  }
   if (chapter.action) {
     const button = element('button', 'button', chapter.action);
     button.type = 'button';
@@ -618,11 +626,7 @@ function updateFrame() {
     lastContext = chapter.id;
   }
   const zoomed = Boolean(focus && focus !== 'depart' && focus !== 'handoff');
-  controls.hidden = chapter.id !== 'room' && !zoomed;
-  instruction.hidden = chapter.id !== 'room' || Boolean(zoomed) || graphicsFailed || motion.matches;
-  instruction.textContent = 'Click or tap a monitor to explore';
-  resetView.hidden = !zoomed;
-  if (instruction.hidden && resetView.hidden) controls.hidden = true;
+  if (changed) canvas.style.cursor = '';
   stageView.dataset.focus = zoomed || '';
   const isTransition = !motion.matches && !graphicsFailed && !zoomed && (
     chapter.id === 'opening' && progress > .76 ||
@@ -641,6 +645,14 @@ function updateFrame() {
 
   if (!chapter.stagePhoto) initializeStage();
   const showStageEffects = Boolean(stage) && !motion.matches && !graphicsFailed && !zoomed && !chapter.stagePhoto;
+  instruction.hidden = !showStageEffects || !(chapter.id === 'room' || chapter.id === 'now' && !isTransition);
+  if (!instruction.hidden) {
+    instruction.textContent = chapter.id === 'now'
+      ? 'Click or tap the monitor to open my portfolio'
+      : 'Click or tap a monitor to explore';
+  }
+  resetView.hidden = !zoomed;
+  controls.hidden = instruction.hidden && resetView.hidden;
   paintHobbyTransition(chapter.id, sceneProgress, showStageEffects);
   paintGooglePhoto(chapter.id, sceneProgress, showStageEffects);
   const flight = chapter.flight && stage && !motion.matches && !graphicsFailed && sceneProgress < campusStart;
