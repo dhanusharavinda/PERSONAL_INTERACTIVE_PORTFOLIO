@@ -673,7 +673,7 @@ function updateFrame() {
 
   if (!chapter.stagePhoto) initializeStage();
   const showStageEffects = Boolean(stage) && !motion.matches && !graphicsFailed && !zoomed && !chapter.stagePhoto;
-  instruction.hidden = !showStageEffects || !(chapter.id === 'room' || chapter.id === 'now' && !isTransition);
+  instruction.hidden = !showStageEffects || isTransition || !['room', 'now'].includes(chapter.id);
   if (!instruction.hidden) {
     instruction.textContent = chapter.id === 'now'
       ? 'Click or tap the monitor to open my portfolio'
