@@ -3,95 +3,666 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101622">
-  <meta name="description" content="Dhanush Aravind, AI engineer. A miniature journey from one monitor to Dublin, freelance AI projects and a community built around the work.">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="Dhanush Aravind, AI Engineer in Ireland. An interactive graphic-novel journey from one quiet monitor to Dublin City University, 2,500+ applications, Google HQ Dublin, Planet, and Tailorly AI.">
   <title>The Screen in Front of Me | Dhanush Aravind</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121212'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23c82924' stroke-width='3'/%3E%3Cpath d='M32 10L35 29L54 32L35 35L32 54L29 35L10 32L29 29Z' fill='%23ffffff'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="preload" href="media/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="now.js"></script>
-  <script defer src="portfolio.js"></script>
+  <script type="module" src="main.js"></script>
 </head>
-<body>
-  <a class="skip" href="#dublin">Skip the opening</a>
-  <header class="site-header">
-    <div class="frame header-inner">
-      <div class="identity">
-        <a class="wordmark" href="#opening">Dhanush Aravind’s portfolio</a>
-        <a class="availability" href="https://www.linkedin.com/in/dhanush-aravind/">#Open to work</a>
-      </div>
-      <nav aria-label="Main navigation">
-        <a href="#opening">Journey</a>
-        <a href="#now">Projects</a>
-        <a class="contact-link" href="#contact">Contact</a>
+<body data-theme="dark">
+  <a class="skip-link" href="#dublin">Skip to story</a>
+
+  <!-- Full-viewport interactive WebGL ink-ripple & paper-grain canvas -->
+  <canvas id="ink-webgl" class="ink-webgl" aria-hidden="true"></canvas>
+
+  <!-- Crisp Santioni-inspired Preloader -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <svg class="loader-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+        <circle cx="32" cy="32" r="18" stroke="#c82924" stroke-width="2"/>
+        <path d="M32 6L35 29L58 32L35 35L32 58L29 35L6 32L29 29L32 6Z" fill="currentColor"/>
+      </svg>
+      <p class="loader-name">Dhanush Aravind</p>
+      <div class="loader-track"><i id="loader-fill"></i></div>
+    </div>
+  </div>
+
+  <!-- Reading progress hairline -->
+  <div class="progress-rail" aria-hidden="true"><i id="progress-bar"></i></div>
+
+  <!-- Single-line Fixed Editorial Header (Notched Santioni Nav Pill) -->
+  <header class="site-header" id="site-header">
+    <div class="header-wrap">
+      <a class="brand-mark" href="#opening">Dhanush Aravind</a>
+
+      <nav class="nav-pill" aria-label="Primary navigation">
+        <svg class="nav-ornament" viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+          <path d="M9 0L11 7L18 9L11 11L9 18L7 11L0 9L7 7L9 0Z" fill="currentColor"/>
+        </svg>
+        <a href="#dublin">Journey</a>
+        <a href="#room">The room</a>
+        <a href="#projects">Builds</a>
+        <a href="#milestones">Milestones</a>
+        <a href="#contact">Contact</a>
       </nav>
+
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
+        <span>Menu</span>
+      </button>
     </div>
   </header>
-  <main>
-    <div class="story">
-      <div class="stage-control-track">
-        <nav class="stage-navigation" aria-label="Story chapters">
-          <label class="chapter-select" for="chapter-select">
-            <span class="visually-hidden">Jump to chapter</span>
-            <select id="chapter-select"><option value="opening">The first desk</option></select>
-          </label>
-          <a id="next-chapter" href="#dublin">Next chapter <span aria-hidden="true">↓</span></a>
-        </nav>
-        <div class="stage-controls" hidden>
-          <span id="stage-instruction"></span>
-          <button id="reset-view" type="button" hidden>← Back to wide view</button>
-        </div>
-      </div>
-      <div class="stage-track">
-        <figure class="stage">
-          <div class="stage-view" data-scene="opening">
-            <canvas class="butterfly-field" aria-hidden="true" hidden></canvas>
-            <picture>
-              <source id="initial-mobile-poster" media="(max-width: 820px), (max-height: 520px) and (max-width: 960px)" srcset="media/mobile-opening.webp">
-              <img class="stage-poster" src="media/scene-opening.webp" alt="" width="1050" height="760">
-            </picture>
-            <canvas class="stage-canvas" aria-hidden="true"></canvas>
-            <div class="google-photo-cut" aria-hidden="true">
-              <img src="media/google-full.webp" alt="" width="472" height="634" loading="lazy" decoding="async">
-            </div>
-            <div class="scene-curtain" aria-hidden="true"></div>
-            <div class="hobby-transition" aria-hidden="true"><i></i><i></i><i></i></div>
-            <button id="flutter-butterflies" type="button" hidden>Flutter the butterflies</button>
-          </div>
-          <div class="chapter-progress" aria-hidden="true"><i></i></div>
-        </figure>
-      </div>
-      <div class="chapters">
-        <section id="opening" class="chapter chapter-opening" aria-labelledby="opening-title">
-          <div class="chapter-content">
-            <h1 id="opening-title">The screen<br><span>in front of me.</span></h1>
-            <p class="lead">I’m Dhanush, an AI engineer. This is how I went from learning in front of one monitor to building and presenting AI systems in Dublin.</p>
-            <a class="button" href="#dublin">Follow the journey <span aria-hidden="true">↓</span></a>
-            <p class="opening-portfolio">In a rush? <a id="detailed-portfolio" href="https://portlyfolio.site/dhanusharavinda" target="_blank" rel="noopener">View my detailed portfolio <span aria-hidden="true">↗</span></a></p>
-          </div>
-        </section>
-        <div id="story-chapters"></div>
-      </div>
-    </div>
-    <noscript><p class="frame">Enable JavaScript to see the interactive story. You can also find Dhanush’s work on <a href="https://github.com/dhanusharavinda">GitHub</a>.</p></noscript>
-  </main>
-  <dialog id="photo-viewer" aria-label="Full photo">
-    <button class="photo-close" type="button">Close photo <span aria-hidden="true">×</span></button>
-    <figure><img alt=""><figcaption></figcaption></figure>
-  </dialog>
-  <footer class="site-footer" id="contact" aria-label="Contact">
-    <div class="frame footer-inner">
-      <img src="media/portrait.webp" alt="" width="54" height="54" loading="lazy">
-      <p>Dhanush Aravind <span>AI Engineer · Ireland</span></p>
-      <address class="contact-details">
-        <a href="mailto:dhanusharavind.a.997@gmail.com">dhanusharavind.a.997@gmail.com</a>
-        <a href="tel:+353899446938">+353 89 944 6938</a>
-      </address>
-      <nav class="footer-links" aria-label="More links">
-        <a href="https://github.com/dhanusharavinda">GitHub <span aria-hidden="true">↗</span></a>
-        <a href="https://www.linkedin.com/in/dhanush-aravind/">LinkedIn <span aria-hidden="true">↗</span></a>
-        <a href="#opening">Back to the start <span aria-hidden="true">↑</span></a>
+
+  <!-- Mobile Full-Screen Nocturne Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" hidden>
+    <div class="mobile-drawer-inner">
+      <button id="drawer-close" class="drawer-close" type="button" aria-label="Close navigation menu">Close ×</button>
+      <nav aria-label="Mobile navigation">
+        <a href="#opening">The opening</a>
+        <a href="#dublin">Flight to Dublin</a>
+        <a href="#serving">One more shift</a>
+        <a href="#room">The year behind the door</a>
+        <a href="#events">Out of the room</a>
+        <a href="#google">Google HQ Dublin</a>
+        <a href="#planet">Joining Planet</a>
+        <a href="#projects">Flagship builds</a>
+        <a href="#milestones">Milestones archive</a>
+        <a href="#hobbies">Away from the screen</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
+  </div>
+
+  <!-- Subtle Right-Edge Chapter Scrubber (Desktop >= 1120px) -->
+  <nav class="chapter-rail" id="chapter-rail" aria-label="Story chapters"></nav>
+
+  <main id="main-content">
+
+    <!-- ===================================================== -->
+    <!-- OPENING HERO: NOCTURNE PORTRAIT & MONUMENTAL TYPE     -->
+    <!-- ===================================================== -->
+    <section id="opening" class="chapter chapter-hero" data-theme="dark" aria-labelledby="opening-title">
+      <div class="hero-stage">
+        <h1 id="opening-title" class="hero-title">
+          <span class="hero-line hero-line-top">The screen</span>
+          <span class="hero-line hero-line-bottom">in front of me</span>
+        </h1>
+
+        <div class="hero-portrait-wrap" id="hero-portrait-wrap">
+          <div class="hero-portal-glow" aria-hidden="true"></div>
+          <img
+            src="media/art/dhanush-portrait.jpg"
+            alt="Stylized ink and crimson graphic-novel portrait of Dhanush Aravind in a black suit framed by a glowing red halo"
+            class="hero-portrait"
+            width="960"
+            height="1280"
+            fetchpriority="high"
+          >
+
+          <!-- Interactive Santioni HandUI Draggable Tether Handle -->
+          <div class="tether-layer" data-tether="hero">
+            <svg class="tether-svg" aria-hidden="true">
+              <line class="tether-line" x1="80%" y1="45%" x2="96%" y2="26%"></line>
+              <circle class="tether-anchor" cx="80%" cy="45%" r="5"></circle>
+            </svg>
+            <button type="button" class="tether-handle" data-action="scroll-dublin" aria-label="Drag to ripple ink or click to begin the journey">
+              <span>Drag</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <p class="hero-lead">
+            I am Dhanush Aravind, an AI engineer in Ireland. Follow how one quiet desk led to Dublin, Google HQ, and Planet.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#dublin">Follow the journey <span aria-hidden="true">↓</span></a>
+            <a class="inline-jump" href="#milestones">In a rush? Jump to milestones</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 1: FLIGHT TO DUBLIN & DCU                     -->
+    <!-- ===================================================== -->
+    <section id="dublin" class="chapter chapter-dark" data-theme="dark" aria-labelledby="dublin-title">
+      <div class="container">
+        <div class="editorial-head">
+          <h2 id="dublin-title">A flight to Dublin</h2>
+          <p class="chapter-place">Dublin City University, Ireland</p>
+        </div>
+
+        <figure class="art-stage art-stage-dark reveal-up">
+          <img
+            src="media/art/chapter-flight.jpg"
+            alt="Noir woodcut illustration of an airplane wing descending through twilight clouds over Dublin's River Liffey and Ha'penny Bridge"
+            loading="lazy"
+            width="1408"
+            height="768"
+          >
+        </figure>
+
+        <div class="narrative-grid reveal-up">
+          <div class="narrative-prose">
+            <p>
+              I wanted to go deeper into artificial intelligence and data, not just study them from afar. That decision put me on a flight across the world toward Ireland.
+            </p>
+            <p>
+              Looking out the window as Dublin appeared beneath the clouds, I wondered where the leap would take me. At Dublin City University, I completed my Master of Science in Computing, specializing in Data Analytics.
+            </p>
+          </div>
+          <aside class="narrative-note">
+            <dl class="fact-list">
+              <div>
+                <dt>Degree</dt>
+                <dd>M.Sc. Computing (Data Analytics)</dd>
+              </div>
+              <div>
+                <dt>University</dt>
+                <dd>Dublin City University</dd>
+              </div>
+              <div>
+                <dt>Turning point</dt>
+                <dd>Leaving home to bet everything on AI</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 2: ONE MORE SHIFT (PARCHMENT TRANSITION)      -->
+    <!-- ===================================================== -->
+    <section id="serving" class="chapter chapter-parchment" data-theme="parchment" aria-labelledby="serving-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-split">
+          <h2 id="serving-title">One more shift</h2>
+          <p class="chapter-place">Part-time food server, Dublin</p>
+        </div>
+
+        <figure class="art-stage art-stage-parchment reveal-up">
+          <img
+            src="media/art/chapter-shift.jpg"
+            alt="Copperplate etching on parchment contrasting stacked restaurant plates and a midnight clock with a red-lit AI engineering study desk"
+            loading="lazy"
+            width="1408"
+            height="768"
+          >
+        </figure>
+
+        <div class="narrative-grid reveal-up">
+          <div class="narrative-prose">
+            <p>
+              Graduating was only the beginning. To cover my rent and living expenses in Dublin, I worked part-time as a food server. Overtime shifts paid the bills, yet every night I came home physically and mentally drained, with barely enough energy left to study.
+            </p>
+            <p>
+              Something had to give. I made a hard bet to go all in, cut back the extra shifts, and stayed focused at home until I earned an engineering role. I committed six to seven hours every day to learning AI systems and applying relentlessly.
+            </p>
+          </div>
+          <aside class="narrative-note">
+            <dl class="fact-list">
+              <div>
+                <dt>Daily discipline</dt>
+                <dd>6 to 7 hours building and studying</dd>
+              </div>
+              <div>
+                <dt>The trade</dt>
+                <dd>Gave up overtime shifts to buy back focus</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 3: THE YEAR BEHIND THE DOOR (INTERACTIVE)     -->
+    <!-- ===================================================== -->
+    <section id="room" class="chapter chapter-parchment" data-theme="parchment" aria-labelledby="room-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-center">
+          <h2 id="room-title">The year behind the door</h2>
+          <p class="chapter-place">My bedroom desk in Dublin</p>
+        </div>
+
+        <div class="desk-stage reveal-up" id="desk-stage">
+          <figure class="art-stage art-stage-parchment desk-art-frame">
+            <img
+              src="media/art/chapter-room.jpg"
+              alt="Woodcut graphic-novel illustration of a Dublin bedroom desk with three glowing monitors, desk lamp, rainy window, and crimson lightning bolt on the wall"
+              loading="lazy"
+              width="1408"
+              height="768"
+            >
+          </figure>
+
+          <!-- Interactive Santioni HandUI Tethered Handle -->
+          <div class="tether-layer tether-layer-light" data-tether="desk">
+            <svg class="tether-svg" aria-hidden="true">
+              <line class="tether-line" x1="56%" y1="45%" x2="77%" y2="26%"></line>
+              <circle class="tether-anchor" cx="56%" cy="45%" r="5"></circle>
+            </svg>
+            <button type="button" class="tether-handle" id="inspect-desk-btn" aria-label="Drag or click to inspect the three monitors on my Dublin desk">
+              <span>Inspect</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="narrative-grid reveal-up">
+          <div class="narrative-prose">
+            <p>
+              I spent most of a year inside this single room and sent more than 2,500 job applications. Between applications, I refused to sit idle: I built production AI agents and retrieval systems for real clients across Brazil, Canada, and India.
+            </p>
+            <p>
+              I also engineered a multi-agent orchestrator capable of taking a plain-English brief for an application like a CRM and coordinating the entire build, routing, testing, and iteration cycle from start to finish. That was the work I wanted the world to see.
+            </p>
+          </div>
+
+          <aside class="narrative-note">
+            <dl class="stat-block" data-stats>
+              <div>
+                <dd data-count="2500" data-suffix="+">2,500+</dd>
+                <dt>Applications sent from one desk</dt>
+              </div>
+              <div>
+                <dd data-count="3" data-suffix="">3</dd>
+                <dt>Countries served via freelance AI builds</dt>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <!-- Interactive 3-Monitor Workbench -->
+        <div class="workbench reveal-up" id="desk-workbench">
+          <div class="workbench-top">
+            <h3 class="workbench-title">Explore the three screens</h3>
+            <div class="segmented-control" role="tablist" aria-label="Dublin desk monitors">
+              <button type="button" role="tab" aria-selected="true" data-monitor="workflow" id="tab-workflow">AI workflow</button>
+              <button type="button" role="tab" aria-selected="false" data-monitor="applications" id="tab-applications">2,500+ tracker</button>
+              <button type="button" role="tab" aria-selected="false" data-monitor="voice" id="tab-voice">Local voice AI</button>
+            </div>
+          </div>
+
+          <!-- Panel 1: Multi-Agent Orchestrator Live Demo -->
+          <div class="workbench-panel" role="tabpanel" id="panel-workflow" aria-labelledby="tab-workflow">
+            <p class="workbench-desc">
+              Select a sample project brief and run a live scripted trace showing how my orchestrator plans, routes tasks across Codex, Hermes, and Claude, verifies results, and fixes failures.
+            </p>
+            <form id="demo-form" class="demo-form">
+              <label class="demo-label" for="brief-select">
+                <span>Project brief</span>
+                <select id="brief-select" name="brief">
+                  <option value="0">Build a CRM pipeline</option>
+                  <option value="1">Build an application tracker</option>
+                  <option value="2">Build a support dashboard</option>
+                </select>
+              </label>
+              <button type="submit" class="btn-ink">Run orchestrator</button>
+            </form>
+            <ol id="demo-trace" class="demo-trace" aria-live="polite"></ol>
+          </div>
+
+          <!-- Panel 2: 2,500+ Applications + Real Room Photo -->
+          <div class="workbench-panel" role="tabpanel" id="panel-applications" aria-labelledby="tab-applications" hidden>
+            <div class="panel-split">
+              <div>
+                <p class="workbench-desc">
+                  Behind every line of code was a stubborn daily tally of tailored resumes, cold outreach, and real freelance builds shipped across Brazil, Canada, and India. Click the real photo of my actual Dublin desk to inspect it up close.
+                </p>
+                <div class="app-grid" aria-hidden="true" id="app-grid"></div>
+              </div>
+              <figure class="archival-photo">
+                <button type="button" class="photo-open" data-photo="media/room-full.webp" data-caption="My actual Dublin bedroom desk where I learned, built AI systems, and sent over 2,500 applications.">
+                  <img src="media/room-full.webp" alt="Real photograph of Dhanush's Dublin desk with a neon lightning bolt and mechanical keyboard" loading="lazy">
+                  <span class="photo-zoom-cue">View real photo ↗</span>
+                </button>
+                <figcaption>The real desk behind the door in Dublin.</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Panel 3: Local AI Voice Assistant -->
+          <div class="workbench-panel" role="tabpanel" id="panel-voice" aria-labelledby="tab-voice" hidden>
+            <div class="voice-box">
+              <div>
+                <p class="workbench-desc">
+                  I built a local voice assistant right on my desk machine to announce completed workflows aloud. Listen to the recorded assistant voice line from my build: "The demo is ready. Want to run it?"
+                </p>
+                <button type="button" id="play-voice-btn" class="btn-ink">Play assistant voice</button>
+                <span id="voice-status" class="voice-status" aria-live="polite"></span>
+              </div>
+              <div class="voice-wave" id="voice-wave" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 4: OUT OF THE ROOM (REAL COMMUNITY PHOTOS)    -->
+    <!-- ===================================================== -->
+    <section id="events" class="chapter chapter-parchment chapter-ruled" data-theme="parchment" aria-labelledby="events-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-split">
+          <h2 id="events-title">Out of the room</h2>
+          <p class="chapter-place">ISAI Ireland and Career Connect Ireland</p>
+        </div>
+
+        <div class="narrative-prose narrative-wide reveal-up">
+          <p>
+            Eventually I packed my laptop, stepped outside that room, and brought my client demos straight into Dublin's AI meetups. Real questions from engineers and founders about privacy, reliability, and trust forced me to sharpen every build.
+          </p>
+          <p>
+            I kept sharing my automation workflows openly on LinkedIn. One day, employees at Google Dublin saw those demos and invited me to present live at their office.
+          </p>
+        </div>
+
+        <div class="archival-trio reveal-up">
+          <figure class="archival-photo">
+            <button type="button" class="photo-open" data-photo="media/networking-full.webp" data-caption="Meeting engineers and builders across Dublin's AI community.">
+              <img src="media/networking-full.webp" alt="Dhanush at an in-person AI networking meetup in Dublin" loading="lazy">
+              <span class="photo-zoom-cue">Expand ↗</span>
+            </button>
+            <figcaption>Meeting Dublin's AI community face to face.</figcaption>
+          </figure>
+
+          <figure class="archival-photo">
+            <button type="button" class="photo-open" data-photo="media/isai-full.webp" data-caption="Sharing live AI builds at the ISAI Ireland Career Event.">
+              <img src="media/isai-full.webp" alt="Dhanush speaking at the ISAI Ireland Career Event" loading="lazy">
+              <span class="photo-zoom-cue">Expand ↗</span>
+            </button>
+            <figcaption>ISAI Ireland Career Event.</figcaption>
+          </figure>
+
+          <figure class="archival-photo">
+            <button type="button" class="photo-open" data-photo="media/career-full.webp" data-caption="Connecting with fellow builders at Career Connect Ireland.">
+              <img src="media/career-full.webp" alt="Dhanush with attendees at Career Connect Ireland" loading="lazy">
+              <span class="photo-zoom-cue">Expand ↗</span>
+            </button>
+            <figcaption>Career Connect Ireland.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 5: PRESENTING AT GOOGLE HQ DUBLIN             -->
+    <!-- ===================================================== -->
+    <section id="google" class="chapter chapter-dark" data-theme="dark" aria-labelledby="google-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-split">
+          <h2 id="google-title">Presenting at Google HQ</h2>
+          <p class="chapter-place">Tech in a Circle, Google Dublin</p>
+        </div>
+
+        <div class="google-stage reveal-up" id="google-stage" data-mode="art">
+          <figure class="art-stage art-stage-dark google-art-view">
+            <img
+              src="media/art/chapter-google.jpg"
+              alt="Noir graphic-novel illustration of Dhanush in a black suit bathed in a crimson spotlight presenting an AI multi-agent diagram to a full Dublin audience"
+              loading="lazy"
+              width="1408"
+              height="768"
+            >
+          </figure>
+
+          <figure class="google-real-view" aria-hidden="true">
+            <img
+              src="media/google-full.webp"
+              alt="Real photograph of Dhanush presenting his AI automation project at Tech in a Circle at Google HQ Dublin"
+              loading="lazy"
+            >
+            <figcaption>Live at Tech in a Circle, Google HQ Dublin</figcaption>
+          </figure>
+
+          <!-- Interactive Santioni Tether Handle to flip Art <-> Real Photo -->
+          <div class="tether-layer" data-tether="google">
+            <svg class="tether-svg" aria-hidden="true">
+              <line class="tether-line" x1="58%" y1="44%" x2="80%" y2="26%"></line>
+              <circle class="tether-anchor" cx="58%" cy="44%" r="5"></circle>
+            </svg>
+            <button type="button" class="tether-handle" id="google-toggle-btn" aria-pressed="false" aria-label="Switch between illustrated stage and real Google HQ presentation photo">
+              <span id="google-toggle-label">Photo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="narrative-grid reveal-up">
+          <div class="narrative-prose">
+            <p>
+              I walked into Google's Dublin office nervous. For nearly a year I had spent my nights in one small room thinking mostly about how much I still had to learn.
+            </p>
+            <p>
+              Then I ran my multi-agent automation demo live at Tech in a Circle. When it finished, someone in the audience looked up and asked a question that changed how I saw myself forever.
+            </p>
+          </div>
+          <blockquote class="stage-quote">
+            <p>"How did you even come up with this amazing idea?"</p>
+            <footer>Audience question at Tech in a Circle, Google Dublin</footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 6: JOINING PLANET IN GALWAY                   -->
+    <!-- ===================================================== -->
+    <section id="planet" class="chapter chapter-dark chapter-ruled-dark" data-theme="dark" aria-labelledby="planet-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-split">
+          <h2 id="planet-title">Joining Planet in Galway</h2>
+          <p class="chapter-place">AI Engineer, Planet</p>
+        </div>
+
+        <div class="planet-grid reveal-up">
+          <div class="planet-story">
+            <p>
+              Every rejection, every late shift, and every demo built behind that door led to this moment. I joined Planet in Galway as an AI Engineer.
+            </p>
+            <p>
+              When I shared the unfiltered story of what it took to get there with everyone who had followed my journey on LinkedIn, the response reminded me why building in public matters.
+            </p>
+
+            <dl class="stat-block stat-block-row" data-stats>
+              <div>
+                <dd data-count="826" data-suffix="">826</dd>
+                <dt>Likes on the post</dt>
+              </div>
+              <div>
+                <dd data-count="55271" data-suffix="">55,271</dd>
+                <dt>Post impressions</dt>
+              </div>
+              <div>
+                <dd data-count="2600" data-suffix="+">2,600+</dd>
+                <dt>LinkedIn followers</dt>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="archival-photo archival-photo-dark">
+            <button type="button" class="photo-open" data-photo="media/planet-post.webp" data-caption="My LinkedIn announcement joining Planet as an AI Engineer: 826 likes and 55,271 impressions.">
+              <img src="media/planet-post.webp" alt="Screenshot of Dhanush's Planet announcement on LinkedIn with 826 likes and 55,271 impressions" loading="lazy">
+              <span class="photo-zoom-cue">Read announcement ↗</span>
+            </button>
+            <figcaption>The LinkedIn announcement that reached 55,271 readers.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 7: FLAGSHIP BUILDS (3D RELIC SHOWCASE)        -->
+    <!-- ===================================================== -->
+    <section id="projects" class="chapter chapter-dark chapter-showcase" data-theme="dark" aria-labelledby="projects-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-center">
+          <h2 id="projects-title">What I built along the way</h2>
+          <p class="chapter-place">Drag the 3D relic or step through four flagship builds</p>
+        </div>
+
+        <div class="showcase-theater reveal-up" id="showcase-theater">
+          <button type="button" class="carousel-arrow" id="project-prev" aria-label="Previous flagship project">←</button>
+
+          <div class="showcase-stage">
+            <span class="showcase-flank showcase-flank-left" id="project-flank-left" aria-hidden="true">TAILORLY</span>
+            <div class="relic-wrap">
+              <canvas id="relic-canvas" class="relic-canvas" aria-label="Interactive 3D sculpture representing the selected project"></canvas>
+              <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
+            </div>
+            <span class="showcase-flank showcase-flank-right" id="project-flank-right" aria-hidden="true">FREE TOOL</span>
+          </div>
+
+          <button type="button" class="carousel-arrow" id="project-next" aria-label="Next flagship project">→</button>
+        </div>
+
+        <div class="showcase-details reveal-up" aria-live="polite">
+          <div class="showcase-meta">
+            <h3 id="project-name" class="project-name">Tailorly AI</h3>
+            <p id="project-impact" class="project-impact">100+ job seekers actively using it for free</p>
+          </div>
+          <p id="project-summary" class="project-summary"></p>
+          <p id="project-stack" class="project-stack"></p>
+          <div class="showcase-actions">
+            <a id="project-cta" class="btn-primary" href="https://tailorlyai.pro/" target="_blank" rel="noopener">Open Tailorly AI ↗</a>
+            <button type="button" id="celebrate-btn" class="inline-action">Celebrate free launch</button>
+          </div>
+          <div class="showcase-dots" id="showcase-dots" role="tablist" aria-label="Select flagship build"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 8: ORNATE MILESTONES ARCHIVE (SANTIONI RETAIL)-->
+    <!-- ===================================================== -->
+    <section id="milestones" class="chapter chapter-parchment" data-theme="parchment" aria-labelledby="milestones-title">
+      <div class="container container-narrow">
+        <div class="ledger-header reveal-up">
+          <span class="ledger-side">Ireland &amp; Global</span>
+          <h2 id="milestones-title">Milestones</h2>
+          <span class="ledger-side ledger-side-right">Career Ledger</span>
+        </div>
+
+        <div class="ornate-ledger reveal-up">
+          <!-- Top ornate rule -->
+          <div class="ornate-rule" aria-hidden="true">
+            <svg class="corner-flourish" viewBox="0 0 28 16" width="28" height="16">
+              <path d="M1 15C1 7 7 2 15 2H28M6 15C6 10 10 6 16 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="4" cy="4" r="1.5" fill="currentColor"/>
+            </svg>
+            <span class="ornate-line"></span>
+            <svg class="corner-flourish corner-flourish-right" viewBox="0 0 28 16" width="28" height="16">
+              <path d="M1 15C1 7 7 2 15 2H28M6 15C6 10 10 6 16 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="4" cy="4" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+
+          <ul class="ledger-list" id="ledger-list"></ul>
+
+          <!-- Bottom ornate rule -->
+          <div class="ornate-rule ornate-rule-bottom" aria-hidden="true">
+            <svg class="corner-flourish" viewBox="0 0 28 16" width="28" height="16">
+              <path d="M1 15C1 7 7 2 15 2H28M6 15C6 10 10 6 16 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="4" cy="4" r="1.5" fill="currentColor"/>
+            </svg>
+            <span class="ornate-line"></span>
+            <svg class="corner-flourish corner-flourish-right" viewBox="0 0 28 16" width="28" height="16">
+              <path d="M1 15C1 7 7 2 15 2H28M6 15C6 10 10 6 16 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="4" cy="4" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CHAPTER 9: AWAY FROM THE SCREEN & NOW                 -->
+    <!-- ===================================================== -->
+    <section id="hobbies" class="chapter chapter-parchment chapter-ruled" data-theme="parchment" aria-labelledby="hobbies-title">
+      <div class="container">
+        <div class="editorial-head editorial-head-center">
+          <h2 id="hobbies-title">Away from the screen</h2>
+          <p class="chapter-place">Gym, guitar, and dance</p>
+        </div>
+
+        <div class="triptych reveal-up" id="hobby-triptych"></div>
+
+        <!-- Live "Now" chapter powered by now.js -->
+        <div class="now-spread reveal-up" id="now-spread">
+          <div class="now-copy">
+            <h3 id="now-title">Back at the desk</h3>
+            <div id="now-paragraphs"></div>
+          </div>
+          <div class="now-links" id="now-projects"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================== -->
+  <!-- CLOSING LUXURY OBSIDIAN FOOTER (SANTIONI FOOTERUI)    -->
+  <!-- ===================================================== -->
+  <footer class="site-footer" id="contact" data-theme="dark" aria-label="Contact and links">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          src="media/art/dhanush-portrait.jpg"
+          alt="Stylized portrait of Dhanush Aravind"
+          class="footer-avatar"
+          width="88"
+          height="88"
+          loading="lazy"
+        >
+        <div>
+          <p class="footer-wordmark">Dhanush Aravind</p>
+          <p class="footer-role">AI Engineer, Dublin and Galway, Ireland</p>
+        </div>
+      </div>
+
+      <div class="footer-columns">
+        <div class="footer-contact">
+          <p class="footer-heading">Start a conversation</p>
+          <a class="underline-link" href="mailto:dhanusharavind.a.997@gmail.com">dhanusharavind.a.997@gmail.com</a>
+          <a class="underline-link" href="tel:+353899446938">+353 89 944 6938</a>
+        </div>
+
+        <nav class="footer-links" aria-label="External profiles">
+          <a class="underline-link" href="https://github.com/dhanusharavinda" target="_blank" rel="noopener">GitHub</a>
+          <a class="underline-link" href="https://www.linkedin.com/in/dhanush-aravind/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="underline-link" href="https://tailorlyai.pro/" target="_blank" rel="noopener">Tailorly AI</a>
+          <a class="underline-link" href="https://portlyfolio.site/dhanusharavinda" target="_blank" rel="noopener">Detailed portfolio</a>
+          <a class="underline-link" href="#opening">Back to start ↑</a>
+        </nav>
+      </div>
+    </div>
   </footer>
+
+  <!-- Full-Screen Archival Photo Lightbox -->
+  <dialog id="photo-dialog" class="photo-dialog" aria-label="Full photograph">
+    <div class="dialog-bar">
+      <p id="dialog-caption" class="dialog-caption"></p>
+      <button type="button" id="dialog-close" class="dialog-close">Close ×</button>
+    </div>
+    <img id="dialog-img" alt="">
+  </dialog>
+
+  <!-- Fixed Santioni 4-Bar Audio Equalizer Toggle (mix-blend-mode: difference) -->
+  <button id="audio-toggle" class="audio-toggle" type="button" aria-pressed="false" aria-label="Toggle ambient nocturnal sound">
+    <span class="eq-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span class="sr-only">Sound</span>
+  </button>
 </body>
 </html>
